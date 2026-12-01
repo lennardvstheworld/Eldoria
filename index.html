@@ -21,12 +21,12 @@ button:focus-visible{outline:2px solid var(--gold)}button:disabled{opacity:.4}
 #tw{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
 .tb{flex:0 0 auto;min-width:74px;font-size:13px;line-height:1.2;padding:4px 8px}.tb.on{border-color:var(--gold);background:#2a3150}.tb.poor{color:var(--em)}
 #act{display:flex;gap:8px}#act button{flex:1}#go{background:var(--em);border-color:var(--em);font-weight:700}
-#acct{max-width:420px;margin:0 auto 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:left}#acct input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}#acct small{color:var(--mu)}#mb{white-space:pre-line;text-align:left}#lv small{display:block;font-size:11px;color:var(--gold);line-height:1.1;min-height:11px}#info small{color:var(--mu);flex-basis:100%;line-height:1.25}#acct button{margin-top:6px}
+#acct{max-width:420px;margin:0 auto 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:left}#acct input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}#acct small{color:var(--mu)}#mb{white-space:pre-line;text-align:left}#lv small{display:block;font-size:11px;color:var(--gold);line-height:1.1;min-height:11px}#hero{display:block;width:100%;max-width:384px;image-rendering:pixelated;margin:0 auto 12px;border:2px solid var(--gold);border-radius:6px}#info small{color:var(--mu);flex-basis:100%;line-height:1.25}#acct button{margin-top:6px}
 #md{position:absolute;inset:0;background:rgba(10,12,22,.82);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
 #md div{background:var(--pn);border:1px solid var(--gold);border-radius:14px;padding:20px;max-width:360px;text-align:center}
 #md p{margin:10px 0 16px}#md button{margin:0 4px}
 </style></head><body>
-<div id="menu"><h1 style="font-size:28px">The Shattered Crown of Eldoria</h1><p>Block the roads, bend the path, and hold the Sunstone Throne. Clear a level to unlock the next.</p><div id="acct"></div><button id="endb" style="display:block;margin:0 auto 14px;min-width:240px"></button><div id="lv"></div></div>
+<div id="menu"><canvas id="hero" width="96" height="48"></canvas><h1 style="font-size:28px">The Shattered Crown of Eldoria</h1><p>Block the roads, bend the path, and hold the Sunstone Throne. Clear a level to unlock the next.</p><div id="acct"></div><button id="endb" style="display:block;margin:0 auto 14px;min-width:240px"></button><div id="lv"></div><button id="rst" style="margin:18px 0">Reset progress</button></div>
 <div id="game"><div id="hud"><span id="hl"></span><span id="hg"></span><span id="hv"></span><span id="hw"></span><button id="bm">Levels</button></div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 <div id="bar"><div id="info"></div><div id="tw"></div><div id="act"><button id="sp">1×</button><button id="go">Start wave</button></div></div></div>
@@ -39,17 +39,17 @@ function mergeS(a,b){const o={best:Math.max(a.best||0,b.best||0),endless:Math.ma
 const loadLocal=()=>{try{return mergeS(blank(),JSON.parse(localStorage.getItem(key())))}catch(e){return blank()}};
 let SAVE=loadLocal();
 const save=()=>{try{localStorage.setItem(key(),JSON.stringify(SAVE))}catch(e){}};
-const STORY={1:"Sir Pip: Architect! The King is missing, the Throne is unguarded, and I’m the last knight. I’m also on my break.\nYou: Right. Walls. Many walls.\nSir Pip: The Legion hates walking. Make them walk.",
-10:"Marta: Someone left the east gate open. With a seal. A FANCY seal.\nSir Pip: The Chamberlain’s. He’s ‘ill’ today. Suspiciously ill.\nMarta: Also, things with wings are scouting us. Mazes mean nothing to bats.",
-20:"Wobblethorn: Good news! I found the Legion’s battle plans.\nSir Pip: And the bad news?\nWobblethorn: I read them upside down. We’re fine. Probably.",
-30:"Sir Pip: Scouts report siege beasts the size of barns.\nMarta: Barns don’t charge rent. I like them already.\nWobblethorn: The Sunstone is humming. It does that when nervous. Like me.",
-40:"Marta: We found the King’s banner. Burnt, but stylish.\nSir Pip: He’s alive. He’s too stubborn not to be.\nWobblethorn: Or a ghost. Ghosts are also very stubborn.",
-50:"Wobblethorn: The Rifts are widening! New entrances! I’d say ‘surprise’, but I’m too tired.\nSir Pip: Please say the winged things were a rumor.\nMarta: A rumor with wings.",
-60:"Sir Pip: Now they wear cursed plate. Plate that screams.\nMarta: Screams are free. Armor isn’t.\nWobblethorn: I could enchant ours to scream back.",
-70:"Sir Pip: I hear horns! Friendly horns! Or very polite enemy horns.\nMarta: Don’t celebrate. Hold the line, then celebrate.",
-80:"Wobblethorn: The sun went out at noon. Either an eclipse, or I left the curtains closed.\nSir Pip: It’s the eclipse.\nWobblethorn: Pity. I liked the curtain theory.",
-90:"Marta: The King signaled back! He says he’s ‘nearly there’ and ‘please stop asking’.\nSir Pip: That’s him.\nWobblethorn: Typical Alaric.",
-100:"Malakor: Behold, the Eclipse King! KNEEL!\nSir Pip: He’s very loud.\nMarta: Loud people never pay their tab.\nWobblethorn: Architect… build something magnificent."};
+const STORY={1:"Sir Pip: Architect! The King has vanished and his trail leads out of the city. We’re taking the Sunstone Throne with us.\nMarta: The WHOLE throne. On a cart. It doesn’t fit. We’re doing it anyway.\nWobblethorn: The Legion follows glowing things. Excellent plan, no notes.",
+10:"Sir Pip: The meadows end here, and so does the last road home.\nMarta: Pack the cart. Leave the pretty flowers.\nWobblethorn: Next stop, the Whispering Wood. I hear it’s rude.",
+20:"Wobblethorn: This forest keeps whispering my name. I think it wants money.\nMarta: Everything wants money. Keep walking.\nSir Pip: Marsh ahead. Boots off, spirits up.",
+30:"Marta: The marsh ate my left boot. I’m billing it.\nSir Pip: A sea of dunes next. Hot. Sandy in ways I can’t describe.\nWobblethorn: I packed a very small umbrella. For the sun.",
+40:"Sir Pip: The dunes end at a mountain wall. Frostfang Pass, they call it.\nMarta: Snow. Wonderful. My gold is freezing.\nWobblethorn: I can warm it up. Slightly. Explosively.",
+50:"Marta: We found Alaric’s glove in the snow. Still warm. Was warm.\nSir Pip: He’s ahead of us. Alive. Stubborn.\nWobblethorn: Down the pass lie the Ashen Highlands. Volcanoes. Lovely.",
+60:"Sir Pip: The ground is on fire. Not the lava. The ground.\nMarta: Mind the cart. The throne is flammable. Probably.\nWobblethorn: Drowned ruins on the horizon! How exciting.",
+70:"Wobblethorn: The Sunken Ruins! I read about them. The book was soggy.\nMarta: Treasure! Or traps. Or traps with treasure.\nSir Pip: Caverns ahead. Glowing ones. That’s either magic or fungus.",
+80:"Marta: Crystals everywhere. I’m not touching anything. Okay, one thing.\nSir Pip: Alaric’s sigil is carved in the wall. He passed here.\nWobblethorn: The sky above is… dim. Eclipse territory.",
+90:"Wobblethorn: The Eclipse Wastes. The sun’s gone. I told you the curtains were open.\nSir Pip: His signal fire! Straight ahead, at the Rift.\nMarta: Straight into the enemy’s house. Wonderful.",
+100:"Malakor: You carried a throne across the world to die at MY door? Delightful!\nSir Pip: He’s very loud.\nMarta: Loud people never pay their tab.\nWobblethorn: Architect… build something magnificent."};
 const UNL={Mortar:"Marta: A cannon! Loud, expensive, and I adore it.",Tesla:"Wobblethorn: Tesla Coil! Do not touch. Do not lick. Do not ask how I know.",Venom:"Wobblethorn: The Venom Vat. Smells awful. Works wonderfully.",Dragonfire:"Sir Pip: A dragon head on a tower! Is it friendly?\nWobblethorn: It’s employed.",Ballista:"Sir Pip: Big bolts, straight lines. A weapon that respects geometry.",Guild:"Marta: The Merchant Guild! Finally, people who understand me.",Sunbeam:"Wobblethorn: Sunbeam Prism. The longer it stares, the angrier it gets. Relatable.",'Quake Totem':"Sir Pip: The ground itself is on our side. About time.",'Knight Post':"Sir Pip: Real knights! Lovely lads, and they work for gold.",'Gravity Well':"Wobblethorn: Gravity Well! Good for punctuality, bad for them.",Obelisk:"Marta: An orbital strike. Please don’t ask what it cost.",Gatling:"Sir Pip: A Gatling Tower! Brrrrrt, as the scholars say.",Reaper:"Wobblethorn: The Reaper finishes what others started. Great coworker.",'Void Rift':"Wobblethorn: A tiny hole in reality. Keep pets away."};
 const WIN=["The Sunstone burns bright. Marta is already counting loot.","Sir Pip: We won! Can I sit down now?","Wobblethorn: I predicted that. Roughly. Afterwards.","The Legion retreats. They left their snacks."];
 const LOSE=["Sir Pip: That… did not go to plan.","Marta: The repairs will cost a fortune. Try again?","Wobblethorn: Technically a learning experience. Technically.","The Legion broke through. The Sunstone sulks."];
@@ -73,17 +73,20 @@ const TW=[
 {n:'Obelisk',c:300,r:5,cd:2.5,d:90,col:'#7fe0ff',u:60,k:'strike'},
 {n:'Gatling',c:200,r:2.8,cd:.12,d:5,col:'#c9a66b',u:70,k:'arrow'},
 {n:'Reaper',c:260,r:3,cd:.9,d:40,col:'#c04a6a',u:80,k:'reap'},
-{n:'Void Rift',c:340,r:2.4,cd:1.5,d:45,col:'#5a3aa0',u:90,k:'pulse'}];
-const BR=[['Sniper','Ranger'],['Blizzard','Glacier'],['Siege','Barrage'],['Storm','Arc Web'],['Plague','Acid Rain'],['Inferno','Wyrmbreath'],['Harpoon','Volley'],['Treasury','Tax Men'],['Nova','Focus'],['Fault','Tremor'],['Captain','Phalanx'],['Singularity','Undertow'],['Judgment','Salvo'],['Minigun','Heavy'],['Harvest','Wraith'],['Abyss','Collapse']];
-const tstat=t=>{const b=t.br,m=[1,1.9,3.2,5,7.5][t.t-1];return{d:TW[t.i].d*m*(b===0?1.45:b===1?.85:1),r:TW[t.i].r+.15*(t.t-1)+(b===0?.5:0),c:b===0?1.25:b===1?.55:1}};
-let HPG=1.033,RW=.08,SG=5.5;const hpb=l=>24*Math.pow(HPG,l),GM=()=>1+(hpb(EL())/24-1)*.35;
-const upCost=t=>Math.round(TW[t.i].c*[.9,1.5,2.2,3.2][t.t-1]);
-const DESC=["Fast single arrows. Cheap, great for maze walls. Hits air.","Magic bolts slow foes by 30% for 2s. Hits air.","Slow heavy shells with splash damage. Ground only.","Chain lightning jumps between 4 foes. Ignores armor.","Stacking poison that eats armor over time.","Short-range flames scorch everything nearby. Ignores armor.","Piercing bolt hits every foe in a line. Loves straight corridors.","No attack. Pays gold at the start of each wave.","Laser ramps up the longer it holds one target.","Stuns and damages ground foes around it. Ground only.","Knights hold the nearest foe in place and strike it. Ground only.","Drags ground foes back along their path.","Orbital strikes on random foes across a huge range. Hits air.","Very fast light shots. Great against crowds. Hits air.","Triple damage on foes below 35% health.","Pulse hits every foe in range. Ignores armor."];
-const BRD=[['Long reach, hard hits','Rapid fire, lighter hits'],['Harder bolts, wider reach','Frantic chilling bolts'],['Bigger booms, wider reach','Faster shelling'],['Stronger arcs, longer reach','Rapid crackling arcs'],['Potent venom, longer reach','Rapid stacking poison'],['Hotter flames, more reach','Rapid-fire flames'],['Heavy bolts, huge range','Fast-reload volleys'],['+60% wave gold','+2 gold per kill'],['Stronger beam, longer reach','Quicker ramp-up'],['Bigger quakes, wider reach','Frequent tremors'],['Elite knights, harder hits','Fast-striking squires'],['Stronger pull, wider reach','Frequent tugs'],['Devastating strikes','Rapid orbital barrage'],['Heavy rounds, longer reach','Minigun rate of fire'],['Harder harvest, longer reach','Swift scythe'],['Bigger collapse, wider reach','Rapid pulses']];
+{n:'Void Rift',c:340,r:2.4,cd:1.5,d:45,col:'#5a3aa0',u:90,k:'pulse'},
+{n:'Wall',c:10,r:0,cd:0,d:0,col:'#7a7f95',u:1,k:'wall'}];
+const BR=[['Sniper','Ranger'],['Blizzard','Glacier'],['Siege','Barrage'],['Storm','Arc Web'],['Plague','Acid Rain'],['Inferno','Wyrmbreath'],['Harpoon','Volley'],['Treasury','Tax Men'],['Nova','Focus'],['Fault','Tremor'],['Captain','Phalanx'],['Singularity','Undertow'],['Judgment','Salvo'],['Minigun','Heavy'],['Harvest','Wraith'],['Abyss','Collapse'],['','']];
+const tstat=t=>{const b=t.br,m=TM[t.t-1];return{d:TW[t.i].d*m*(b===0?1.35:b===1?.85:1),r:TW[t.i].r+.15*(t.t-1)+(b===0?.4:0),c:b===0?1.25:b===1?.6:1}};
+let HPG=1.037,RW=.07,SG=2.2,G0=65,TM=[1,1.5,2.1,2.8,3.6],UM=[1,1.7,2.6,4];const hpb=l=>24*Math.pow(HPG,l),GM=()=>1+(hpb(EL())/24-1)*.35;
+const upCost=t=>Math.round(TW[t.i].c*UM[t.t-1]);
+const DESC=["Fast single arrows. Cheap, great for maze walls. Hits air.","Magic bolts slow foes by 30% for 2s. Hits air.","Slow heavy shells with splash damage. Ground only.","Chain lightning jumps between 4 foes. Ignores armor.","Stacking poison that eats armor over time.","Short-range flames scorch everything nearby. Ignores armor.","Piercing bolt hits every foe in a line. Loves straight corridors.","No attack. Pays gold at the start of each wave.","Laser ramps up the longer it holds one target.","Stuns and damages ground foes around it. Ground only.","Knights hold the nearest foe in place and strike it. Ground only.","Drags ground foes back along their path.","Orbital strikes on random foes across a huge range. Hits air.","Very fast light shots. Great against crowds. Hits air.","Triple damage on foes below 35% health.","Pulse hits every foe in range. Ignores armor.","Cheap stone block. No attack: use it to bend the path and keep foes in range longer."];
+const BRD=[['Long reach, hard hits','Rapid fire, lighter hits'],['Harder bolts, wider reach','Frantic chilling bolts'],['Bigger booms, wider reach','Faster shelling'],['Stronger arcs, longer reach','Rapid crackling arcs'],['Potent venom, longer reach','Rapid stacking poison'],['Hotter flames, more reach','Rapid-fire flames'],['Heavy bolts, huge range','Fast-reload volleys'],['+60% wave gold','+2 gold per kill'],['Stronger beam, longer reach','Quicker ramp-up'],['Bigger quakes, wider reach','Frequent tremors'],['Elite knights, harder hits','Fast-striking squires'],['Stronger pull, wider reach','Frequent tugs'],['Devastating strikes','Rapid orbital barrage'],['Heavy rounds, longer reach','Minigun rate of fire'],['Harder harvest, longer reach','Swift scythe'],['Bigger collapse, wider reach','Rapid pulses'],['','']];
 const LQ=["Sir Pip: New level, same plan: make them walk. A lot.","Marta: I counted the gold twice. Spend it wisely. Or at least interestingly.","Wobblethorn: I foresaw victory. Or lunch. The vision was blurry.","Sir Pip: Remember: walls are friends. Dead ends are better friends.","Marta: Every tower you build is a tower I have to pay for. No pressure.","Wobblethorn: If something explodes, it’s probably on purpose.","Sir Pip: The Legion is here again. They never knock.","Marta: Gold in, monsters out. That’s the whole business model.","Wobblethorn: I enchanted the maze to be more confusing. For them. Mostly.","Sir Pip: Quick, look busy. The enemy is watching.","Marta: Don’t block every path. We’ve discussed this.","Wobblethorn: Fun fact: goblins hate corners. So build more corners."];
 const RQ=["Sir Pip: Right. Round two. I was only warming up.","Marta: That cost us. Try a longer maze this time.","Wobblethorn: By my calculations it was a draw. Spiritually.","Sir Pip: Chin up, Architect. Walls are cheaper than regrets.","Marta: Think of it as a free tour for the monsters. Now charge admission.","Wobblethorn: This time, with more fire. Fire fixes things."];
 const EQ=["Sir Pip: Endless? Who said anything about endless?\nMarta: Hold as long as you can. I’ll count the gold.","Wobblethorn: No end in sight! My favorite kind of problem.","Marta: Endless waves, endless profit. Don’t let the Sunstone down.","Sir Pip: Every wave is a new story. Most end badly for goblins."];
 let LASTL=-1;
+const PLACE=['Eldoria Meadows','Whispering Wood','Mirewater Marsh','Sunscorch Dunes','Frostfang Pass','Ashen Highlands','Sunken Ruins','Crystal Caverns','Eclipse Wastes','The Rift'];
+const THM=[{a:'#2f5240',b:'#2b4a38',d:'#5a9a62',bg:'#17261d'},{a:'#23473f',b:'#1f3f38',d:'#3f8a68',bg:'#101f1b'},{a:'#3b4a38',b:'#344230',d:'#7fa050',bg:'#1b2218'},{a:'#8a7648',b:'#7f6c42',d:'#c4a965',bg:'#3a3220'},{a:'#5d7389',b:'#566b80',d:'#d6e8f5',bg:'#27323f'},{a:'#4a3a38',b:'#42332f',d:'#e0603f',bg:'#201614'},{a:'#2e4a52',b:'#294249',d:'#6fb0b8',bg:'#14222a'},{a:'#3a3560',b:'#332f58',d:'#c09cff',bg:'#171430'},{a:'#2a2438',b:'#241f32',d:'#8a6cd9',bg:'#110e1b'},{a:'#2d1f2b',b:'#271a26',d:'#d4553a',bg:'#130c12'}];
 const plen=d=>Math.max(...G.E.map(e=>d[0][e])),EL=()=>G.endless?8+G.w*2:G.l,nfly=(w,l)=>l>=8&&(w%2==0||w==G.W)?Math.min(10,1+Math.floor((l-8)/9)):0;
 let G=null,cv=$('cv'),cx=cv.getContext('2d'),S=0,OX=0,OY=0,DPR=1;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -106,7 +109,22 @@ if(!/^[A-Za-z0-9_-]{3,20}$/.test(name)||pin.length<6){accMsg='Name: 3–20 lette
 ACC={name,pin};$('as').disabled=true;$('as').textContent='Connecting…';
 try{await sync();try{localStorage.setItem('eld1acct',JSON.stringify(ACC))}catch(e){}accMsg='Signed in. Progress synced.';menu()}
 catch(e){ACC=null;accMsg=e.message;acctUI(name)}}}
-function menu(){G=null;acctUI();$('game').style.display='none';$('menu').style.display='block';const h=$('lv');h.innerHTML='';
+function drawHero(){const c=$('hero').getContext('2d'),P=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)},D=(a,b,r,f)=>{for(let y=b-r;y<=b+r;y++)for(let x=a-r;x<=a+r;x++)if((x-a)**2+(y-b)**2<=r*r)P(x,y,1,1,f)};
+const sk=['#0c1024','#10152e','#161b3a','#1d2147','#262a55','#2f2f60'];for(let y=0;y<32;y+=4)P(0,y,96,4,sk[Math.min(5,y/6|0)]);
+for(let i=0;i<24;i++)P((i*37+11)%96,(i*23+5)%24,1,1,i%3?'#cfd6ff':'#e0b24a');
+D(20,11,11,'#8a4a2a');D(20,11,10,'#e0b24a');D(20,11,8,'#050509');
+for(let ty=0;ty<5;ty++)for(let tx=0;tx<24;tx++)P(tx*4,32+ty*4,4,4,(tx+ty)%2?'#2b4a38':'#2f5240');
+const path=[[0,38,30,5],[26,28,5,15],[26,28,32,5],[54,28,5,15],[54,38,26,5]];
+for(const[x,y,w,h]of path)P(x-1,y-1,w+2,h+2,'#6a4a22');for(const[x,y,w,h]of path)P(x,y,w,h,'#c09a55');
+P(78,20,14,24,'#59607a');P(78,20,14,2,'#7e86a6');for(let i=0;i<4;i++)P(78+i*4,17,3,3,'#59607a');P(83,36,4,8,'#262b42');
+P(84,6,2,1,'#ffe08a');P(83,7,4,2,'#e0b24a');P(84,9,2,1,'#c08a2a');P(80,24,3,3,'#262b42');P(87,24,3,3,'#262b42');
+P(36,14,10,18,'#59607a');for(let i=0;i<3;i++)P(36+i*4,11,2,3,'#59607a');P(40,26,2,6,'#262b42');
+for(const[x,y]of[[43,19],[44,20],[44,21],[44,22],[43,23]])P(x,y,1,1,'#e0b24a');P(38,21,7,1,'#e9e4d4');P(38,20,1,3,'#e9e4d4');
+const gob=(x,y)=>{P(x,y,4,3,'#6fa04a');P(x,y+3,4,3,'#4f7a38');P(x-1,y+1,1,1,'#6fa04a');P(x+4,y+1,1,1,'#6fa04a');P(x+1,y+1,1,1,'#fff');P(x+3,y+1,1,1,'#fff')};
+gob(6,33);gob(18,33);gob(27,22);gob(42,23+4);gob(60,32);gob(70,33);
+P(58,14,3,1,'#4a2f66');P(66,14,3,1,'#4a2f66');P(61,13,5,3,'#6a4a8a');P(62,14,1,1,'#ff6a6a');P(64,14,1,1,'#ff6a6a')}
+function resetAll(){modal('Reset progress?','This erases every level, star and your endless record for '+(ACC?ACC.name:'this device')+'. It can’t be undone.',[['Cancel'],['Erase it',async()=>{SAVE=blank();save();if(ACC)try{await api('save',{...ACC,data:SAVE,reset:true})}catch(e){modal('Reset on this device','Couldn’t reach the online save, so old progress may return at the next sync. Try again when online.',[['OK']])}menu()}]])}
+function menu(){G=null;acctUI();drawHero();$('game').style.display='none';$('menu').style.display='block';const h=$('lv');h.innerHTML='';
 for(let i=1;i<=100;i++){const b=document.createElement('button');b.innerHTML=i+'<small>'+(i<=SAVE.best?'★'.repeat(SAVE.stars[i]||1)+'☆'.repeat(3-(SAVE.stars[i]||1)):'')+'</small>';b.disabled=i>SAVE.best+1;
 if(i<=SAVE.best)b.className='done';else if(i==SAVE.best+1)b.className='cur';b.onclick=()=>start(i);h.appendChild(b)}const eb=$('endb');eb.textContent='∞ Endless mode'+(SAVE.endless?' (best wave '+SAVE.endless+')':'');eb.onclick=()=>start(0,true)}
 function start(l,end){const ml=end?60:l;
@@ -115,14 +133,15 @@ const g=Array.from({length:R},()=>Array(C).fill(0));let n=Math.min(24,Math.floor
 while(n>0&&tr++<400){const x=Math.floor(r()*C),y=2+Math.floor(r()*(R-4));if(g[y][x]||(x==4&&y>R-4))continue;g[y][x]=1;
 if(E.some(e=>field(g)[0][e]>=1e9)){g[y][x]=0;continue}n--}
 const sr=rng(l*131+7),sur=!end&&l>=6&&sr()>.6?['h','s','p'][Math.floor(sr()*3)]:null;
-G={l,g,E,towers:[],en:[],bl:[],fx:[],q:[],gold:end?300:Math.round(90+hpb(l)*SG),lives:20,w:0,W:end?1e9:Math.min(14,5+Math.floor(l/8)),sp:1,sel:null,arm:null,st:0,sn:0,end:false,msg:'',mt:0,endless:!!end,sur,ul:end?Math.max(10,SAVE.best+1):l,said:0,fsaid:0};
-G.dist=field(g);$('menu').style.display='none';$('game').style.display='flex';
-$('tw').innerHTML=TW.map((D,i)=>`<button class="tb" data-t="${i}" ${G.ul<D.u?'disabled':''}>${D.n}<br>${G.ul<D.u?'Lv '+D.u:D.c}</button>`).join('');
+G={l,g,E,towers:[],en:[],bl:[],fx:[],q:[],gold:end?220:Math.round(G0+hpb(l)*SG),lives:20,w:0,W:end?1e9:Math.min(30,8+Math.floor(l/4)),sp:1,sel:null,arm:null,st:0,sn:0,end:false,msg:'',mt:0,endless:!!end,sur,ul:end?Math.max(10,SAVE.best+1):l,said:0,fsaid:0,th:end?9:Math.min(9,Math.floor((l-1)/10))};
+G.dist=field(g);$('wrap').style.background=THM[G.th].bg;$('menu').style.display='none';$('game').style.display='flex';
+$('tw').innerHTML=[16,...Array(16).keys()].map(i=>{const D=TW[i];return`<button class="tb" data-t="${i}" ${G.ul<D.u?'disabled':''}>${D.n}<br>${G.ul<D.u?'Lv '+D.u:D.c}</button>`}).join('');
 $('sp').textContent='1×';resize();bar();hud();const un=TW.filter(D=>D.u==l&&l>1).map(D=>UNL[D.n]).join('\n'),rt=LASTL===(end?0:l);LASTL=end?0:l;
-const tx=end?pickQ(EQ):rt?pickQ(RQ):[STORY[l]||pickQ(LQ),un].filter(Boolean).join('\n\n');
-modal(end?'Endless':'Level '+l+(rt?' (again)':''),tx,[[rt?'Once more':'Begin']])}
+const arr=!end&&!rt&&l%10==1&&l>1?'The caravan arrives at '+PLACE[G.th]+'.\n\n':'';
+const tx=arr+(end?pickQ(EQ):rt?pickQ(RQ):[STORY[l]||pickQ(LQ),un].filter(Boolean).join('\n\n'));
+modal(end?'Endless':'Level '+l+' · '+PLACE[G.th]+(rt?' (again)':''),tx,[[rt?'Once more':'Begin']])}
 function bonus(){return(G.q.length||G.en.length)&&G.w>0?Math.round(6+EL()*.6):0}
-function nextInfo(){const w=G.w+1;if(w>G.W)return'';const l=G.endless?8+w*2:G.l,n=Math.floor(5+w*1.6+l*.12),f=nfly(w,l);return' · next: '+n+' foes'+(f?', '+f+' flying':'')+(G.sur&&w>=2?' + ???':'')}
+function nextInfo(){const w=G.w+1;if(w>G.W)return'';const l=G.endless?8+w*2:G.l,n=Math.floor(5+w*.9+l*.1),f=nfly(w,l);return' · next: '+n+' foes'+(f?', '+f+' flying':'')+(G.sur&&w>=2?' + ???':'')}
 function hud(){$('hl').textContent='♥ '+G.lives;$('hg').textContent='● '+Math.floor(G.gold);$('hv').textContent=G.endless?'Endless':'Lv '+G.l;$('hw').textContent='Wave '+G.w+(G.endless?'':'/'+G.W);
 const b=bonus();$('go').textContent=G.w>=G.W?'Final wave sent':'Wave '+(G.w+1)+(b?' · early +'+b:'');$('go').disabled=G.w>=G.W||G.end}
 function toast(m){G.msg=m;G.mt=1.6}
@@ -132,9 +151,9 @@ for(const e of G.en)if(!e.fly&&((e.tx==x&&e.ty==y)||Math.hypot(e.x-x,e.y-y)<.9||
 function build(i){const[x,y]=G.sel,D=TW[i];if(G.gold<D.c)return toast('Not enough gold');const w=why(x,y);if(w)return toast(w);
 const t={i,x,y,t:1,cd:0,stun:0,inv:D.c,rp:0};G.g[y][x]=t;G.towers.push(t);G.gold-=D.c;G.dist=field(G.g);G.arm=null;bar();hud()}
 function bar(){const s=G.sel,c=s&&G.g[s[1]][s[0]],t=c&&c.i!=null?c:null;let info='Tap a tile to build · path '+plen(G.dist)+nextInfo();
-if(t){const D=TW[t.i],bn=BR[t.i],g=D.k=='gold',cost=t.t<5?upCost(t):0,up=t.t==2?`<button data-br="0">${bn[0]} ${cost}</button><button data-br="1">${bn[1]} ${cost}</button>`:t.t<5?`<button data-up>Upgrade ${cost}</button>`:'<small>MAX</small>',
-tip=t.t==2?`<small>Pick a branch. ${bn[0]}: ${BRD[t.i][0]}${g?'':' (+45% dmg, +0.5 range, slower)'}. ${bn[1]}: ${BRD[t.i][1]}${g?'':' (−15% dmg, much faster)'}.</small>`:`<small>${DESC[t.i]}</small>`;
-info=`<b>${t.br!=null?bn[t.br]:D.n}</b> T${t.t}/5 · ${g?'+'+Math.round(14*t.t*(t.br===0?1.6:1)*GM())+'/wave':'dmg '+Math.round(tstat(t).d)} ${up}<button data-sell>Sell ${Math.floor(t.inv*.75)}</button>${tip}`}
+if(t){const D=TW[t.i],bn=BR[t.i],g=D.k=='gold',w=D.k=='wall',cost=t.t<5?upCost(t):0,up=w?'':t.t==2?`<button data-br="0">${bn[0]} ${cost}</button><button data-br="1">${bn[1]} ${cost}</button>`:t.t<5?`<button data-up>Upgrade ${cost}</button>`:'<small>MAX</small>',
+tip=t.t==2?`<small>Pick a branch. ${bn[0]}: ${BRD[t.i][0]}${g?'':' (+35% dmg, +0.4 range, slower)'}. ${bn[1]}: ${BRD[t.i][1]}${g?'':' (−15% dmg, much faster)'}.</small>`:`<small>${DESC[t.i]}</small>`;
+info=`<b>${t.br!=null?bn[t.br]:D.n}</b> ${w?'':'T'+t.t+'/5 · '}${g?'+'+Math.round(14*t.t*(t.br===0?1.6:1)*GM())+'/wave':w?'':'dmg '+Math.round(tstat(t).d)} ${up}<button data-sell>Sell ${Math.floor(t.inv*.75)}</button>${tip}`}
 else if(G.arm!=null){const D=TW[G.arm];let tip='Pick an empty tile, then tap '+D.n+' again';
 if(s&&!c){G.g[s[1]][s[0]]=2;const d=field(G.g);G.g[s[1]][s[0]]=0;const L=plen(d);tip='Tap '+D.n+' again to build · '+(L>=1e9?'path BLOCKED':'path '+plen(G.dist)+' → '+L)}
 info=`<b>${D.n}</b> ${D.c}g · ${tip}<small>${DESC[G.arm]}</small>`}
@@ -146,13 +165,13 @@ else if('up' in b.dataset||'sell' in b.dataset||b.dataset.br!=null){const t=G.g[
 if('up' in b.dataset||b.dataset.br!=null){const D=TW[t.i],cost=upCost(t);if(t.t>=5||G.gold<cost)return toast('Not enough gold');G.gold-=cost;t.inv+=cost;t.t++;if(b.dataset.br!=null)t.br=+b.dataset.br}
 else{G.gold+=Math.floor(t.inv*.75);G.g[t.y][t.x]=0;G.towers.splice(G.towers.indexOf(t),1);G.dist=field(G.g)}bar();hud()}};
 $('sp').onclick=()=>{if(!G)return;G.sp=G.sp%3+1;$('sp').textContent=G.sp+'×'};
-$('bm').onclick=menu;$('go').onclick=()=>G&&wave();
+$('bm').onclick=menu;$('rst').onclick=resetAll;$('go').onclick=()=>G&&wave();
 cv.addEventListener('pointerdown',e=>{if(!G||G.end)return;const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-OX)/S),y=Math.floor((e.clientY-r.top-OY)/S);
 if(x<0||y<0||x>=C||y>=R)return;G.sel=[x,y];bar()});
 function mk(t,hp,sp,l){const o={g:{m:1,s:1,a:0,col:'#6fa04a',r:.28},b:{m:2.2,s:.75,a:.35,col:'#8a93a8',r:.34},r:{m:.6,s:1.5,a:0,col:'#c9433a',r:.24},f:{m:.7,s:1.25,a:0,col:'#6a4a8a',r:.26,fly:1},h:{m:1.2,s:.9,a:0,col:'#d8d0e0',r:.3},s:{m:1.5,s:.85,a:.1,col:'#b08a4a',r:.32,sh:1},p:{m:1.4,s:.9,a:0,col:'#58c4a0',r:.34}}[t];
 return{cl:t,fly:o.fly,sh:o.sh?hp:0,hp:hp*o.m,mx:hp*o.m,sp:sp*o.s,arm:o.a,col:o.col,r:o.r,ab:0,slow:0,ps:0,pt:0,pd:0,ld:1,rew:Math.round((2+hpb(l)*RW)*(t=='b'?2:1)),bt:5}}
 function wave(){if(G.end||G.w>=G.W)return;const b=bonus();if(b){G.gold+=b;toast('Early call +'+b+' gold')}
-G.w++;const w=G.w,l=EL(),n=Math.floor(5+w*1.6+l*.12),hp=hpb(l)*(1+w*.06),sp=.9+l*.004;
+G.w++;const w=G.w,l=EL(),n=Math.floor(5+w*.9+l*.1),hp=hpb(l)*(1+w*.04),sp=1+l*.004;
 for(let i=0;i<n;i++)G.q.push(mk(w>=3&&i%4==3?'b':w%2==0&&i%3==2?'r':'g',hp,sp,l));
 for(let i=0,nf=nfly(w,l);i<nf;i++)G.q.splice(Math.min(G.q.length,3+i*3),0,mk('f',hp,sp,l));
 if(G.sur&&w>=2)for(let i=0,ns=2+Math.floor(l/12);i<ns;i++)G.q.splice(Math.min(G.q.length,2+i*3),0,mk(G.sur,hp,sp,l));
@@ -182,7 +201,7 @@ function pick(t,r){let b=null,bd=1e9;const ng=TW[t.i].ng;for(const e of G.en){if
 function step(dt){G.tk=(G.tk||0)+dt;if(G.tk>.5){G.tk=0;hud()}
 if(G.q.length){G.st-=dt;if(G.st<=0){spawn(G.q.shift(),G.E[G.sn++%G.E.length]);G.st=.7}}
 for(const e of G.en.slice())if(!e.dead)moveE(e,dt);
-for(const t of G.towers){const D=TW[t.i];if(t.stun>0){t.stun-=dt;continue}if(D.k=='gold')continue;t.cd-=dt;if(t.cd>0)continue;
+for(const t of G.towers){const D=TW[t.i];if(t.stun>0){t.stun-=dt;continue}if(D.k=='gold'||D.k=='wall')continue;t.cd-=dt;if(t.cd>0)continue;
 const s=tstat(t),tg=pick(t,s.r);if(!tg)continue;t.cd=D.cd*s.c;const k=D.k;
 if(k=='arrow'||k=='frost'||k=='venom'||k=='reap')G.bl.push({x:t.x,y:t.y,e:tg,k,d:s.d,col:D.col,sp:9});
 else if(k=='mortar')G.bl.push({x:t.x,y:t.y,gx:tg.x,gy:tg.y,k,d:s.d,col:D.col,sp:5});
@@ -237,6 +256,7 @@ case'Reaper':cx.arc(x+.2*u,y-.1*u,.9*u,3.5,5.6);L(-.5,1,.5,-1);break;
 case'Void Rift':cx.arc(x,y,.9*u,0,7);cx.moveTo(x+.5*u,y);cx.arc(x,y,.5*u,0,7);cx.fill('evenodd');break}
 cx.stroke();cx.textBaseline='alphabetic'}
 function drawTower(t){const D=TW[t.i],s=S,X=t.x*s,Y=t.y*s,st=t.stun>0;
+if(D.k=='wall'){cx.fillStyle='#6b7088';rr(X+s*.08,Y+s*.08,s*.84,s*.84);cx.fillStyle='#8a90a8';cx.fillRect(X+s*.14,Y+s*.14,s*.34,s*.3);cx.fillRect(X+s*.52,Y+s*.14,s*.34,s*.3);cx.fillRect(X+s*.14,Y+s*.5,s*.2,s*.34);cx.fillRect(X+s*.38,Y+s*.5,s*.48,s*.34);return}
 cx.fillStyle='#3c4360';for(let k=0;k<3;k++)cx.fillRect(X+s*(.14+k*.26),Y+s*.18,s*.2,s*.16);
 cx.fillStyle='#4f5878';rr(X+s*.14,Y+s*.3,s*.72,s*.66);
 cx.fillStyle='#262b42';cx.beginPath();cx.roundRect(X+s*.42,Y+s*.72,s*.16,s*.24,s*.08);cx.fill();
@@ -263,9 +283,23 @@ const ey=e.cl=='h'?'#ffe066':e.cl=='r'?'#ffd0a0':'#fff';circ(-.35,-.1,.2,ey);cir
 if(e.sh>0){cx.strokeStyle='#6ea8ff';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,r*1.3,0,7);cx.stroke()}
 if(e.ps){cx.strokeStyle='#7fcf5a';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,r*1.15,0,7);cx.stroke()}
 cx.fillStyle='#000';cx.fillRect(X-r,Y-r*1.3-6,r*2,4);cx.fillStyle='#d4553a';cx.fillRect(X-r,Y-r*1.3-6,r*2*Math.max(0,e.hp/e.mx),4)}
+function obst(x,y,k){const s=S,X=(x+.5)*s,Y=(y+.5)*s,f=c=>cx.fillStyle=c,ci=(a,b,r)=>{cx.beginPath();cx.arc(a,b,r,0,7);cx.fill()},T=(a,b,c,d,e,g)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.lineTo(e,g);cx.fill()},el=(a,b,rx,ry)=>{cx.beginPath();cx.ellipse(a,b,rx,ry,0,0,7);cx.fill()};
+switch(k){
+case 1:f('#5a3a22');cx.fillRect(X-s*.06,Y,s*.12,s*.32);f('#1f5a3a');ci(X,Y-s*.1,s*.3);f('#2f7a4a');ci(X-s*.08,Y-s*.18,s*.18);break;
+case 2:f('#2a4f6a');el(X,Y,s*.4,s*.28);f('#3f7fa0');el(X-s*.05,Y-s*.04,s*.25,s*.15);break;
+case 3:f('#4a7a3a');cx.fillRect(X-s*.07,Y-s*.3,s*.14,s*.6);cx.fillRect(X-s*.25,Y-s*.1,s*.18,s*.08);cx.fillRect(X+s*.07,Y-s*.2,s*.18,s*.08);break;
+case 4:f('#cfe8f6');T(X,Y-s*.4,X+s*.2,Y+s*.3,X-s*.2,Y+s*.3);f('#9fc4de');T(X+s*.05,Y-s*.15,X+s*.3,Y+s*.3,X,Y+s*.3);break;
+case 5:f('#2a1c1a');ci(X,Y,s*.36);f('#d4553a');ci(X-s*.08,Y-s*.06,s*.1);break;
+case 6:f('#8aa0a4');cx.fillRect(X-s*.14,Y-s*.3,s*.28,s*.6);f('#6a8084');cx.fillRect(X-s*.2,Y-s*.3,s*.4,s*.08);break;
+case 7:f('#b58cff');T(X,Y-s*.4,X+s*.22,Y+s*.3,X-s*.22,Y+s*.3);f('#e0c8ff');T(X,Y-s*.4,X+s*.06,Y+s*.3,X-s*.1,Y+s*.3);break;
+case 8:f('#1a1426');T(X-s*.3,Y+s*.3,X-s*.1,Y-s*.4,X,Y+s*.3);T(X,Y+s*.3,X+s*.12,Y-s*.3,X+s*.3,Y+s*.3);break;
+case 9:f('#1b1220');ci(X,Y,s*.34);f('#d4553a');cx.fillRect(X-s*.04,Y-s*.2,s*.08,s*.4);break;
+default:f('#59607a');ci(X,Y,s*.38);f('#6f7794');ci(X-s*.05,Y-s*.08,s*.26)}}
 function draw(){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,cv.width,cv.height);if(!G)return;const s=S;cx.save();cx.translate(OX,OY);
-for(let y=0;y<R;y++)for(let x=0;x<C;x++){cx.fillStyle=(x+y)%2?'#2b4a38':'#2f5240';cx.fillRect(x*s,y*s,s,s);
-if(G.g[y][x]===1){cx.fillStyle='#59607a';cx.beginPath();cx.arc((x+.5)*s,(y+.5)*s,s*.38,0,7);cx.fill();cx.fillStyle='#6f7794';cx.beginPath();cx.arc((x+.45)*s,(y+.42)*s,s*.26,0,7);cx.fill()}}
+const TM_=THM[G.th];
+for(let y=0;y<R;y++)for(let x=0;x<C;x++){cx.fillStyle=(x+y)%2?TM_.b:TM_.a;cx.fillRect(x*s,y*s,s,s);
+const h=(x*73+y*151+G.th*31)%11;cx.fillStyle=TM_.d;if(h<3)cx.fillRect(x*s+s*(.2+h*.2),y*s+s*.7,s*.06,s*.12);else if(h==3)cx.fillRect(x*s+s*.6,y*s+s*.25,s*.1,s*.1);
+if(G.g[y][x]===1)obst(x,y,G.th)}
 for(const e of G.E){cx.fillStyle='#6b1d2e';cx.beginPath();cx.arc((e+.5)*s,.5*s,s*.42,0,7);cx.fill();cx.strokeStyle='#d4553a';cx.lineWidth=2;cx.stroke()}
 cx.fillStyle='#e0b24a';cx.beginPath();const tx=(TH[0]+.5)*s,ty=(TH[1]+.5)*s;cx.moveTo(tx,ty-s*.4);cx.lineTo(tx+s*.32,ty);cx.lineTo(tx,ty+s*.4);cx.lineTo(tx-s*.32,ty);cx.fill();
 cx.strokeStyle='rgba(224,178,74,.4)';cx.lineWidth=2;cx.setLineDash([6,6]);
