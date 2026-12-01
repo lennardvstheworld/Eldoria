@@ -21,7 +21,7 @@ button:focus-visible{outline:2px solid var(--gold)}button:disabled{opacity:.4}
 #tw{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
 .tb{flex:0 0 auto;min-width:74px;font-size:13px;line-height:1.2;padding:4px 8px}.tb.on{border-color:var(--gold);background:#2a3150}.tb.poor{color:var(--em)}
 #act{display:flex;gap:8px}#act button{flex:1}#go{background:var(--em);border-color:var(--em);font-weight:700}
-#acct{max-width:420px;margin:0 auto 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:left}#acct input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}#acct small{color:var(--mu)}#mb{white-space:pre-line;text-align:left}#lv small{display:block;font-size:11px;color:var(--gold);line-height:1.1;min-height:11px}#info small{color:var(--mu)}#acct button{margin-top:6px}
+#acct{max-width:420px;margin:0 auto 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:left}#acct input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}#acct small{color:var(--mu)}#mb{white-space:pre-line;text-align:left}#lv small{display:block;font-size:11px;color:var(--gold);line-height:1.1;min-height:11px}#info small{color:var(--mu);flex-basis:100%;line-height:1.25}#acct button{margin-top:6px}
 #md{position:absolute;inset:0;background:rgba(10,12,22,.82);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
 #md div{background:var(--pn);border:1px solid var(--gold);border-radius:14px;padding:20px;max-width:360px;text-align:center}
 #md p{margin:10px 0 16px}#md button{margin:0 4px}
@@ -75,7 +75,15 @@ const TW=[
 {n:'Reaper',c:260,r:3,cd:.9,d:40,col:'#c04a6a',u:80,k:'reap'},
 {n:'Void Rift',c:340,r:2.4,cd:1.5,d:45,col:'#5a3aa0',u:90,k:'pulse'}];
 const BR=[['Sniper','Ranger'],['Blizzard','Glacier'],['Siege','Barrage'],['Storm','Arc Web'],['Plague','Acid Rain'],['Inferno','Wyrmbreath'],['Harpoon','Volley'],['Treasury','Tax Men'],['Nova','Focus'],['Fault','Tremor'],['Captain','Phalanx'],['Singularity','Undertow'],['Judgment','Salvo'],['Minigun','Heavy'],['Harvest','Wraith'],['Abyss','Collapse']];
-const tstat=t=>{const b=t.br,m=[1,1.9,3.2][t.t-1];return{d:TW[t.i].d*m*(b===0?1.45:b===1?.85:1),r:TW[t.i].r+.15*(t.t-1)+(b===0?.5:0),c:b===0?1.25:b===1?.55:1}};
+const tstat=t=>{const b=t.br,m=[1,1.9,3.2,5,7.5][t.t-1];return{d:TW[t.i].d*m*(b===0?1.45:b===1?.85:1),r:TW[t.i].r+.15*(t.t-1)+(b===0?.5:0),c:b===0?1.25:b===1?.55:1}};
+let HPG=1.033,RW=.08,SG=5.5;const hpb=l=>24*Math.pow(HPG,l),GM=()=>1+(hpb(EL())/24-1)*.35;
+const upCost=t=>Math.round(TW[t.i].c*[.9,1.5,2.2,3.2][t.t-1]);
+const DESC=["Fast single arrows. Cheap, great for maze walls. Hits air.","Magic bolts slow foes by 30% for 2s. Hits air.","Slow heavy shells with splash damage. Ground only.","Chain lightning jumps between 4 foes. Ignores armor.","Stacking poison that eats armor over time.","Short-range flames scorch everything nearby. Ignores armor.","Piercing bolt hits every foe in a line. Loves straight corridors.","No attack. Pays gold at the start of each wave.","Laser ramps up the longer it holds one target.","Stuns and damages ground foes around it. Ground only.","Knights hold the nearest foe in place and strike it. Ground only.","Drags ground foes back along their path.","Orbital strikes on random foes across a huge range. Hits air.","Very fast light shots. Great against crowds. Hits air.","Triple damage on foes below 35% health.","Pulse hits every foe in range. Ignores armor."];
+const BRD=[['Long reach, hard hits','Rapid fire, lighter hits'],['Harder bolts, wider reach','Frantic chilling bolts'],['Bigger booms, wider reach','Faster shelling'],['Stronger arcs, longer reach','Rapid crackling arcs'],['Potent venom, longer reach','Rapid stacking poison'],['Hotter flames, more reach','Rapid-fire flames'],['Heavy bolts, huge range','Fast-reload volleys'],['+60% wave gold','+2 gold per kill'],['Stronger beam, longer reach','Quicker ramp-up'],['Bigger quakes, wider reach','Frequent tremors'],['Elite knights, harder hits','Fast-striking squires'],['Stronger pull, wider reach','Frequent tugs'],['Devastating strikes','Rapid orbital barrage'],['Heavy rounds, longer reach','Minigun rate of fire'],['Harder harvest, longer reach','Swift scythe'],['Bigger collapse, wider reach','Rapid pulses']];
+const LQ=["Sir Pip: New level, same plan: make them walk. A lot.","Marta: I counted the gold twice. Spend it wisely. Or at least interestingly.","Wobblethorn: I foresaw victory. Or lunch. The vision was blurry.","Sir Pip: Remember: walls are friends. Dead ends are better friends.","Marta: Every tower you build is a tower I have to pay for. No pressure.","Wobblethorn: If something explodes, it’s probably on purpose.","Sir Pip: The Legion is here again. They never knock.","Marta: Gold in, monsters out. That’s the whole business model.","Wobblethorn: I enchanted the maze to be more confusing. For them. Mostly.","Sir Pip: Quick, look busy. The enemy is watching.","Marta: Don’t block every path. We’ve discussed this.","Wobblethorn: Fun fact: goblins hate corners. So build more corners."];
+const RQ=["Sir Pip: Right. Round two. I was only warming up.","Marta: That cost us. Try a longer maze this time.","Wobblethorn: By my calculations it was a draw. Spiritually.","Sir Pip: Chin up, Architect. Walls are cheaper than regrets.","Marta: Think of it as a free tour for the monsters. Now charge admission.","Wobblethorn: This time, with more fire. Fire fixes things."];
+const EQ=["Sir Pip: Endless? Who said anything about endless?\nMarta: Hold as long as you can. I’ll count the gold.","Wobblethorn: No end in sight! My favorite kind of problem.","Marta: Endless waves, endless profit. Don’t let the Sunstone down.","Sir Pip: Every wave is a new story. Most end badly for goblins."];
+let LASTL=-1;
 const plen=d=>Math.max(...G.E.map(e=>d[0][e])),EL=()=>G.endless?8+G.w*2:G.l,nfly=(w,l)=>l>=8&&(w%2==0||w==G.W)?Math.min(10,1+Math.floor((l-8)/9)):0;
 let G=null,cv=$('cv'),cx=cv.getContext('2d'),S=0,OX=0,OY=0,DPR=1;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -107,10 +115,12 @@ const g=Array.from({length:R},()=>Array(C).fill(0));let n=Math.min(24,Math.floor
 while(n>0&&tr++<400){const x=Math.floor(r()*C),y=2+Math.floor(r()*(R-4));if(g[y][x]||(x==4&&y>R-4))continue;g[y][x]=1;
 if(E.some(e=>field(g)[0][e]>=1e9)){g[y][x]=0;continue}n--}
 const sr=rng(l*131+7),sur=!end&&l>=6&&sr()>.6?['h','s','p'][Math.floor(sr()*3)]:null;
-G={l,g,E,towers:[],en:[],bl:[],fx:[],q:[],gold:end?250:Math.min(400,90+l*6),lives:20,w:0,W:end?1e9:Math.min(14,5+Math.floor(l/8)),sp:1,sel:null,arm:null,st:0,sn:0,end:false,msg:'',mt:0,endless:!!end,sur,ul:end?Math.max(10,SAVE.best+1):l,said:0,fsaid:0};
+G={l,g,E,towers:[],en:[],bl:[],fx:[],q:[],gold:end?300:Math.round(90+hpb(l)*SG),lives:20,w:0,W:end?1e9:Math.min(14,5+Math.floor(l/8)),sp:1,sel:null,arm:null,st:0,sn:0,end:false,msg:'',mt:0,endless:!!end,sur,ul:end?Math.max(10,SAVE.best+1):l,said:0,fsaid:0};
 G.dist=field(g);$('menu').style.display='none';$('game').style.display='flex';
 $('tw').innerHTML=TW.map((D,i)=>`<button class="tb" data-t="${i}" ${G.ul<D.u?'disabled':''}>${D.n}<br>${G.ul<D.u?'Lv '+D.u:D.c}</button>`).join('');
-$('sp').textContent='1×';resize();bar();hud();const un=TW.filter(D=>D.u==l&&l>1).map(D=>UNL[D.n]).join('\n'),tx=[STORY[l],un].filter(Boolean).join('\n\n');if(tx&&!end)modal('Level '+l,tx,[['Begin']])}
+$('sp').textContent='1×';resize();bar();hud();const un=TW.filter(D=>D.u==l&&l>1).map(D=>UNL[D.n]).join('\n'),rt=LASTL===(end?0:l);LASTL=end?0:l;
+const tx=end?pickQ(EQ):rt?pickQ(RQ):[STORY[l]||pickQ(LQ),un].filter(Boolean).join('\n\n');
+modal(end?'Endless':'Level '+l+(rt?' (again)':''),tx,[[rt?'Once more':'Begin']])}
 function bonus(){return(G.q.length||G.en.length)&&G.w>0?Math.round(6+EL()*.6):0}
 function nextInfo(){const w=G.w+1;if(w>G.W)return'';const l=G.endless?8+w*2:G.l,n=Math.floor(5+w*1.6+l*.12),f=nfly(w,l);return' · next: '+n+' foes'+(f?', '+f+' flying':'')+(G.sur&&w>=2?' + ???':'')}
 function hud(){$('hl').textContent='♥ '+G.lives;$('hg').textContent='● '+Math.floor(G.gold);$('hv').textContent=G.endless?'Endless':'Lv '+G.l;$('hw').textContent='Wave '+G.w+(G.endless?'':'/'+G.W);
@@ -122,24 +132,27 @@ for(const e of G.en)if(!e.fly&&((e.tx==x&&e.ty==y)||Math.hypot(e.x-x,e.y-y)<.9||
 function build(i){const[x,y]=G.sel,D=TW[i];if(G.gold<D.c)return toast('Not enough gold');const w=why(x,y);if(w)return toast(w);
 const t={i,x,y,t:1,cd:0,stun:0,inv:D.c,rp:0};G.g[y][x]=t;G.towers.push(t);G.gold-=D.c;G.dist=field(G.g);G.arm=null;bar();hud()}
 function bar(){const s=G.sel,c=s&&G.g[s[1]][s[0]],t=c&&c.i!=null?c:null;let info='Tap a tile to build · path '+plen(G.dist)+nextInfo();
-if(t){const D=TW[t.i],bn=BR[t.i],cost=t.t<3?Math.round(D.c*(t.t==1?.9:1.5)):0,up=t.t==1?`<button data-up>Upgrade ${cost}</button>`:t.t==2?`<button data-br="0">${bn[0]} ${cost}</button><button data-br="1">${bn[1]} ${cost}</button><small>power / speed</small>`:'';
-info=`<b>${t.br!=null?bn[t.br]:D.n}</b> T${t.t} · ${D.k=='gold'?'+'+Math.round(14*t.t*(t.br===0?1.6:1))+'/wave':'dmg '+Math.round(tstat(t).d)} ${up}<button data-sell>Sell ${Math.floor(t.inv*.75)}</button>`}
-else if(s&&!c){let pv='';if(G.arm!=null){G.g[s[1]][s[0]]=2;const d=field(G.g);G.g[s[1]][s[0]]=0;const L=plen(d);pv=L>=1e9?' · path BLOCKED':' · path '+plen(G.dist)+' → '+L}info=G.arm!=null?`Build ${TW[G.arm].n}? Tap again${pv}`:'Choose a tower below'}
+if(t){const D=TW[t.i],bn=BR[t.i],g=D.k=='gold',cost=t.t<5?upCost(t):0,up=t.t==2?`<button data-br="0">${bn[0]} ${cost}</button><button data-br="1">${bn[1]} ${cost}</button>`:t.t<5?`<button data-up>Upgrade ${cost}</button>`:'<small>MAX</small>',
+tip=t.t==2?`<small>Pick a branch. ${bn[0]}: ${BRD[t.i][0]}${g?'':' (+45% dmg, +0.5 range, slower)'}. ${bn[1]}: ${BRD[t.i][1]}${g?'':' (−15% dmg, much faster)'}.</small>`:`<small>${DESC[t.i]}</small>`;
+info=`<b>${t.br!=null?bn[t.br]:D.n}</b> T${t.t}/5 · ${g?'+'+Math.round(14*t.t*(t.br===0?1.6:1)*GM())+'/wave':'dmg '+Math.round(tstat(t).d)} ${up}<button data-sell>Sell ${Math.floor(t.inv*.75)}</button>${tip}`}
+else if(G.arm!=null){const D=TW[G.arm];let tip='Pick an empty tile, then tap '+D.n+' again';
+if(s&&!c){G.g[s[1]][s[0]]=2;const d=field(G.g);G.g[s[1]][s[0]]=0;const L=plen(d);tip='Tap '+D.n+' again to build · '+(L>=1e9?'path BLOCKED':'path '+plen(G.dist)+' → '+L)}
+info=`<b>${D.n}</b> ${D.c}g · ${tip}<small>${DESC[G.arm]}</small>`}
+else if(s&&!c)info='Choose a tower below';
 $('info').innerHTML=info;document.querySelectorAll('.tb').forEach(b=>{const i=+b.dataset.t;b.classList.toggle('on',G.arm==i);b.classList.toggle('poor',G.gold<TW[i].c)})}
 $('bar').onclick=e=>{if(!G||G.end)return;const b=e.target.closest('button');if(!b)return;
-if(b.dataset.t!=null){const i=+b.dataset.t;if(!G.sel)return toast('Tap a tile first'),G.arm=i,bar();
-const c=G.g[G.sel[1]][G.sel[0]];if(c)return toast('Select an empty tile');if(G.arm==i)build(i);else{G.arm=i;bar()}}
+if(b.dataset.t!=null){const i=+b.dataset.t,sl=G.sel,oc=sl&&G.g[sl[1]][sl[0]];if(G.arm==i&&sl&&!oc)build(i);else{G.arm=i;if(oc)G.sel=null;bar()}}
 else if('up' in b.dataset||'sell' in b.dataset||b.dataset.br!=null){const t=G.g[G.sel[1]][G.sel[0]];
-if('up' in b.dataset||b.dataset.br!=null){const D=TW[t.i],cost=Math.round(D.c*(t.t==1?.9:1.5));if(G.gold<cost)return toast('Not enough gold');G.gold-=cost;t.inv+=cost;t.t++;if(b.dataset.br!=null)t.br=+b.dataset.br}
+if('up' in b.dataset||b.dataset.br!=null){const D=TW[t.i],cost=upCost(t);if(t.t>=5||G.gold<cost)return toast('Not enough gold');G.gold-=cost;t.inv+=cost;t.t++;if(b.dataset.br!=null)t.br=+b.dataset.br}
 else{G.gold+=Math.floor(t.inv*.75);G.g[t.y][t.x]=0;G.towers.splice(G.towers.indexOf(t),1);G.dist=field(G.g)}bar();hud()}};
 $('sp').onclick=()=>{if(!G)return;G.sp=G.sp%3+1;$('sp').textContent=G.sp+'×'};
 $('bm').onclick=menu;$('go').onclick=()=>G&&wave();
 cv.addEventListener('pointerdown',e=>{if(!G||G.end)return;const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-OX)/S),y=Math.floor((e.clientY-r.top-OY)/S);
 if(x<0||y<0||x>=C||y>=R)return;G.sel=[x,y];bar()});
 function mk(t,hp,sp,l){const o={g:{m:1,s:1,a:0,col:'#6fa04a',r:.28},b:{m:2.2,s:.75,a:.35,col:'#8a93a8',r:.34},r:{m:.6,s:1.5,a:0,col:'#c9433a',r:.24},f:{m:.7,s:1.25,a:0,col:'#6a4a8a',r:.26,fly:1},h:{m:1.2,s:.9,a:0,col:'#d8d0e0',r:.3},s:{m:1.5,s:.85,a:.1,col:'#b08a4a',r:.32,sh:1},p:{m:1.4,s:.9,a:0,col:'#58c4a0',r:.34}}[t];
-return{cl:t,fly:o.fly,sh:o.sh?hp:0,hp:hp*o.m,mx:hp*o.m,sp:sp*o.s,arm:o.a,col:o.col,r:o.r,ab:0,slow:0,ps:0,pt:0,pd:0,ld:1,rew:Math.round((2+l*.25)*(t=='b'?2:1)),bt:5}}
+return{cl:t,fly:o.fly,sh:o.sh?hp:0,hp:hp*o.m,mx:hp*o.m,sp:sp*o.s,arm:o.a,col:o.col,r:o.r,ab:0,slow:0,ps:0,pt:0,pd:0,ld:1,rew:Math.round((2+hpb(l)*RW)*(t=='b'?2:1)),bt:5}}
 function wave(){if(G.end||G.w>=G.W)return;const b=bonus();if(b){G.gold+=b;toast('Early call +'+b+' gold')}
-G.w++;const w=G.w,l=EL(),n=Math.floor(5+w*1.6+l*.12),hp=24*Math.pow(1.045,l)*(1+w*.06),sp=.9+l*.004;
+G.w++;const w=G.w,l=EL(),n=Math.floor(5+w*1.6+l*.12),hp=hpb(l)*(1+w*.06),sp=.9+l*.004;
 for(let i=0;i<n;i++)G.q.push(mk(w>=3&&i%4==3?'b':w%2==0&&i%3==2?'r':'g',hp,sp,l));
 for(let i=0,nf=nfly(w,l);i<nf;i++)G.q.splice(Math.min(G.q.length,3+i*3),0,mk('f',hp,sp,l));
 if(G.sur&&w>=2)for(let i=0,ns=2+Math.floor(l/12);i<ns;i++)G.q.splice(Math.min(G.q.length,2+i*3),0,mk(G.sur,hp,sp,l));
@@ -147,7 +160,7 @@ const bk=G.endless?5*Math.floor(w/5):l;
 if(G.endless?w%5==0:(w==G.W&&l%5==0)){const e=mk('b',hp,sp,l);e.rew*=5;e.ld=5;e.boss=1;
 if(bk%10==0){e.mx=e.hp=hp*14;e.r=.45;e.col='#4a2a5a';e.kind=bk==100?'both':(bk/10)%2?'sum':'stun';e.name=bk==100?'Malakor':e.kind=='sum'?'Necro-Lord':'Iron Juggernaut'}
 else{const o=Math.floor(bk/10)%2==0;e.mx=e.hp=hp*6;e.r=.4;e.arm=o?.5:.2;e.sp=o?sp*.7:sp*1.8;e.col=o?'#6d4a3a':'#3a3a55';e.kind=null;e.name=o?'Siege Ogre':'Shadow Stalker'}G.q.push(e)}
-for(const t of G.towers)if(TW[t.i].k=='gold')G.gold+=Math.round(14*t.t*(t.br===0?1.6:1));hud();bar()}
+for(const t of G.towers)if(TW[t.i].k=='gold')G.gold+=Math.round(14*t.t*(t.br===0?1.6:1)*GM());hud();bar()}
 function spawn(d,ex){d.x=d.tx=ex;d.y=d.ty=0;G.en.push(d);if(d.boss)toast(BQ[d.name]||d.name);else if(d.fly&&!G.fsaid){G.fsaid=1;toast('Flyers ignore your maze!')}else if(d.cl==G.sur&&!G.said){G.said=1;toast(SQ[d.cl])}}
 function hit(e,d,m,s){if(!m)d*=1-Math.max(0,e.arm-e.ab);if(e.sh>0){const a=Math.min(e.sh,d);e.sh-=a;d-=a}e.hp-=d;if(s)G.fx.push({k:'n',x:e.x,y:e.y,v:Math.round(d),t:.6})}
 function boom(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=.6+Math.random()*1.4;G.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col,t:.5})}}
@@ -192,7 +205,7 @@ else{const e=b.e;if(b.k=='arrow')hit(e,b.d,false,1);else if(b.k=='reap')hit(e,b.
 else{hit(e,b.d,false,1);e.ps=Math.min(5,e.ps+1);e.pt=3;e.pd=b.d*.5;e.ab=e.ps*.06}}}
 else{b.x+=dx/d*m;b.y+=dy/d*m}}
 G.bl=G.bl.filter(b=>b.x>-5);
-for(const e of G.en)if(e.hp<=0&&!e.dead){e.dead=1;G.gold+=e.rew+G.towers.reduce((a,t)=>a+(t.br===1&&TW[t.i].k=='gold'?2:0),0);boom(e.x,e.y,e.col,5);
+for(const e of G.en)if(e.hp<=0&&!e.dead){e.dead=1;G.gold+=e.rew+G.towers.reduce((a,t)=>a+(t.br===1&&TW[t.i].k=='gold'?Math.round(2*GM()):0),0);boom(e.x,e.y,e.col,5);
 if(e.cl=='p')for(let i=0;i<2;i++){const k=mk('g',e.mx*.3,e.sp,EL());k.x=e.x;k.y=e.y;k.tx=e.tx;k.ty=e.ty;k.rew=0;k.r=.2;G.en.push(k)}hud();bar()}
 G.en=G.en.filter(e=>!e.dead);
 for(const f of G.fx){f.t-=dt;if(f.k=='p'){f.x+=f.vx*dt;f.y+=f.vy*dt}else if(f.k=='n')f.y-=dt*.6}G.fx=G.fx.filter(f=>f.t>0);if(G.mt>0)G.mt-=dt;
@@ -230,6 +243,7 @@ cx.fillStyle='#262b42';cx.beginPath();cx.roundRect(X+s*.42,Y+s*.72,s*.16,s*.24,s
 cx.fillStyle=st?'#777':D.col;cx.beginPath();cx.arc(X+s/2,Y+s*.5,s*.22,0,7);cx.fill();
 icon(D.n,X+s/2,Y+s*.5,s*.15);
 if(t.br!=null){cx.strokeStyle=t.br?'#6ee0ff':'#ffb347';cx.lineWidth=2;cx.strokeRect(X+s*.1,Y+s*.14,s*.8,s*.84)}
+if(t.t>=4){cx.strokeStyle='#e0b24a';cx.lineWidth=t.t-2;cx.strokeRect(X+s*.07,Y+s*.11,s*.86,s*.9)}
 cx.fillStyle='#e0b24a';for(let k=0;k<t.t;k++){cx.beginPath();cx.arc(X+s/2+(k-(t.t-1)/2)*s*.14,Y+s*.08,s*.04,0,7);cx.fill()}
 if(st){cx.fillStyle='rgba(20,20,30,.4)';cx.fillRect(X,Y,s,s)}}
 function drawMob(e){const s=S,T=performance.now()/400,X=(e.x+.5)*s,r=e.r*s,Y=(e.y+.5)*s+(e.fly?Math.sin(T*3+e.x)*r*.2-r*.5:0),wob=Math.sin(T*4+e.y*3)*r*.06,c=e.slow>0?'#7fd4f0':e.col;
