@@ -21,12 +21,12 @@ button:focus-visible{outline:2px solid var(--gold)}button:disabled{opacity:.4}
 #tw{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
 .tb{flex:0 0 auto;min-width:74px;font-size:13px;line-height:1.2;padding:4px 8px}.tb.on{border-color:var(--gold);background:#2a3150}.tb.poor{color:var(--em)}
 #act{display:flex;gap:8px}#act button{flex:1}#go{background:var(--em);border-color:var(--em);font-weight:700}
-#acct{max-width:420px;margin:0 auto 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:left}#acct input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}#acct small{color:var(--mu)}#mb{white-space:pre-line;text-align:left}#lv small{display:block;font-size:11px;color:var(--gold);line-height:1.1;min-height:11px}#hero{display:block;width:100%;max-width:384px;image-rendering:pixelated;margin:0 auto 12px;border:2px solid var(--gold);border-radius:6px}#info small{color:var(--mu);flex-basis:100%;line-height:1.25}#acct button{margin-top:6px}
+#acct{max-width:420px;margin:0 auto 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:left}#acct input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}#acct small{color:var(--mu)}#mb{white-space:pre-line;text-align:left}#lv small{display:block;font-size:11px;color:var(--gold);line-height:1.1;min-height:11px}#info small{color:var(--mu);flex-basis:100%;line-height:1.25}#acct button{margin-top:6px}
 #md{position:absolute;inset:0;background:rgba(10,12,22,.82);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
 #md div{background:var(--pn);border:1px solid var(--gold);border-radius:14px;padding:20px;max-width:360px;text-align:center}
 #md p{margin:10px 0 16px}#md button{margin:0 4px}
 </style></head><body>
-<div id="menu"><canvas id="hero" width="96" height="48"></canvas><h1 style="font-size:28px">The Shattered Crown of Eldoria</h1><p>Block the roads, bend the path, and hold the Sunstone Throne. Clear a level to unlock the next.</p><div id="acct"></div><button id="endb" style="display:block;margin:0 auto 14px;min-width:240px"></button><div id="lv"></div><button id="rst" style="margin:18px 0">Reset progress</button></div>
+<div id="menu"><h1 style="font-size:28px">The Shattered Crown of Eldoria</h1><p>Block the roads, bend the path, and hold the Sunstone Throne. Clear a level to unlock the next.</p><div id="acct"></div><button id="endb" style="display:block;margin:0 auto 14px;min-width:240px"></button><div id="lv"></div><button id="rst" style="margin:18px 0">Reset progress</button></div>
 <div id="game"><div id="hud"><span id="hl"></span><span id="hg"></span><span id="hv"></span><span id="hw"></span><button id="bm">Levels</button></div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 <div id="bar"><div id="info"></div><div id="tw"></div><div id="act"><button id="sp">1×</button><button id="go">Start wave</button></div></div></div>
@@ -109,22 +109,8 @@ if(!/^[A-Za-z0-9_-]{3,20}$/.test(name)||pin.length<6){accMsg='Name: 3–20 lette
 ACC={name,pin};$('as').disabled=true;$('as').textContent='Connecting…';
 try{await sync();try{localStorage.setItem('eld1acct',JSON.stringify(ACC))}catch(e){}accMsg='Signed in. Progress synced.';menu()}
 catch(e){ACC=null;accMsg=e.message;acctUI(name)}}}
-function drawHero(){const c=$('hero').getContext('2d'),P=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)},D=(a,b,r,f)=>{for(let y=b-r;y<=b+r;y++)for(let x=a-r;x<=a+r;x++)if((x-a)**2+(y-b)**2<=r*r)P(x,y,1,1,f)};
-const sk=['#0c1024','#10152e','#161b3a','#1d2147','#262a55','#2f2f60'];for(let y=0;y<32;y+=4)P(0,y,96,4,sk[Math.min(5,y/6|0)]);
-for(let i=0;i<24;i++)P((i*37+11)%96,(i*23+5)%24,1,1,i%3?'#cfd6ff':'#e0b24a');
-D(20,11,11,'#8a4a2a');D(20,11,10,'#e0b24a');D(20,11,8,'#050509');
-for(let ty=0;ty<5;ty++)for(let tx=0;tx<24;tx++)P(tx*4,32+ty*4,4,4,(tx+ty)%2?'#2b4a38':'#2f5240');
-const path=[[0,38,30,5],[26,28,5,15],[26,28,32,5],[54,28,5,15],[54,38,26,5]];
-for(const[x,y,w,h]of path)P(x-1,y-1,w+2,h+2,'#6a4a22');for(const[x,y,w,h]of path)P(x,y,w,h,'#c09a55');
-P(78,20,14,24,'#59607a');P(78,20,14,2,'#7e86a6');for(let i=0;i<4;i++)P(78+i*4,17,3,3,'#59607a');P(83,36,4,8,'#262b42');
-P(84,6,2,1,'#ffe08a');P(83,7,4,2,'#e0b24a');P(84,9,2,1,'#c08a2a');P(80,24,3,3,'#262b42');P(87,24,3,3,'#262b42');
-P(36,14,10,18,'#59607a');for(let i=0;i<3;i++)P(36+i*4,11,2,3,'#59607a');P(40,26,2,6,'#262b42');
-for(const[x,y]of[[43,19],[44,20],[44,21],[44,22],[43,23]])P(x,y,1,1,'#e0b24a');P(38,21,7,1,'#e9e4d4');P(38,20,1,3,'#e9e4d4');
-const gob=(x,y)=>{P(x,y,4,3,'#6fa04a');P(x,y+3,4,3,'#4f7a38');P(x-1,y+1,1,1,'#6fa04a');P(x+4,y+1,1,1,'#6fa04a');P(x+1,y+1,1,1,'#fff');P(x+3,y+1,1,1,'#fff')};
-gob(6,33);gob(18,33);gob(27,22);gob(42,23+4);gob(60,32);gob(70,33);
-P(58,14,3,1,'#4a2f66');P(66,14,3,1,'#4a2f66');P(61,13,5,3,'#6a4a8a');P(62,14,1,1,'#ff6a6a');P(64,14,1,1,'#ff6a6a')}
 function resetAll(){modal('Reset progress?','This erases every level, star and your endless record for '+(ACC?ACC.name:'this device')+'. It can’t be undone.',[['Cancel'],['Erase it',async()=>{SAVE=blank();save();if(ACC)try{await api('save',{...ACC,data:SAVE,reset:true})}catch(e){modal('Reset on this device','Couldn’t reach the online save, so old progress may return at the next sync. Try again when online.',[['OK']])}menu()}]])}
-function menu(){G=null;acctUI();drawHero();$('game').style.display='none';$('menu').style.display='block';const h=$('lv');h.innerHTML='';
+function menu(){G=null;acctUI();$('game').style.display='none';$('menu').style.display='block';const h=$('lv');h.innerHTML='';
 for(let i=1;i<=100;i++){const b=document.createElement('button');b.innerHTML=i+'<small>'+(i<=SAVE.best?'★'.repeat(SAVE.stars[i]||1)+'☆'.repeat(3-(SAVE.stars[i]||1)):'')+'</small>';b.disabled=i>SAVE.best+1;
 if(i<=SAVE.best)b.className='done';else if(i==SAVE.best+1)b.className='cur';b.onclick=()=>start(i);h.appendChild(b)}const eb=$('endb');eb.textContent='∞ Endless mode'+(SAVE.endless?' (best wave '+SAVE.endless+')':'');eb.onclick=()=>start(0,true)}
 function start(l,end){const ml=end?60:l;
